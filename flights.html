@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 보안 설정은 P1과 같다: 자기 파일만 불러오고, 어떤 서버와도 통신하지 않는다. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#EFF6FF">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>가는척항공 | 항공편 선택</title>
+  <link rel="preload" href="fonts/BarlowCondensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/noto-sans-kr.css">
+  <link rel="stylesheet" href="style.css?v=20261210a">
+  <script src="airports.js?v=20261202b" defer></script>
+  <script src="common.js?v=20261202b" defer></script>
+  <script src="flightdata.js?v=20261202b" defer></script>
+  <script src="flights.js?v=20261202b" defer></script>
+</head>
+<body class="p2">
+  <a class="skip" href="#list-title">항공편 목록으로 바로 가기</a>
+
+  <header class="top">
+    <a class="logo" href="./" aria-label="가는척항공 처음으로">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M3 18.5 29 7l-6.5 19-6-6.2-5.8 4 .9-6.6z" fill="currentColor"/><path d="m11.6 17.6 10.9-8.4" stroke="#EFF6FF" stroke-width="1.6"/></svg>
+      <span translate="no">가는척항공</span>
+    </a>
+    <nav class="top-nav" aria-label="주요 메뉴">
+      <a class="top-link" href="passport.html">내 여권</a>
+      <a class="top-link" href="./#guide">이용 안내</a>
+    </nav>
+  </header>
+
+  <main class="flights-main">
+    <ol class="steps" aria-label="예약 단계">
+      <li aria-current="step"><span class="n">1</span>항공편</li>
+      <li><span class="n">2</span>좌석</li>
+      <li><span class="n">3</span>결제</li>
+      <li><span class="n">4</span>탑승권</li>
+    </ol>
+
+    <!-- 검색 조건이 잘못됐을 때 -->
+    <section class="invalid" id="invalid" hidden aria-labelledby="invalid-title">
+      <h1 id="invalid-title">검색 조건을 다시 골라 주세요</h1>
+      <p id="invalid-reason"></p>
+      <a class="go-link" href="./">처음 화면에서 다시 검색하기</a>
+    </section>
+
+    <div id="app" hidden>
+      <section class="summary" aria-labelledby="summary-title">
+        <h1 id="summary-title" class="sum-route"></h1>
+        <p class="sum-meta" id="sum-meta"></p>
+        <a class="change" id="change" href="./">조건 변경</a>
+      </section>
+
+      <ol class="legs" id="legs" aria-label="여정"></ol>
+
+      <section class="list" aria-labelledby="list-title">
+        <h2 id="list-title" tabindex="-1"></h2>
+
+        <p class="strip-label" id="strip-label">날짜별 편도 최저가, 성인 1명</p>
+        <div class="datestrip" id="datestrip" role="group" aria-labelledby="strip-label"></div>
+
+        <fieldset class="sort">
+          <legend class="sr-only">정렬</legend>
+          <label><input type="radio" name="sort" value="price" checked><span>최저가순</span></label>
+          <label><input type="radio" name="sort" value="duration"><span>최단시간순</span></label>
+          <label><input type="radio" name="sort" value="time"><span>출발시간순</span></label>
+        </fieldset>
+
+        <p class="count" id="count" aria-live="polite"></p>
+        <fieldset class="flight-list">
+          <legend class="sr-only" id="flights-legend">항공편</legend>
+          <ul id="flights"></ul>
+        </fieldset>
+        <p class="fare-note" id="fare-note">카드의 운임은 편도, 성인 1명 기준이에요. 세금과 유류할증료는 결제 단계에서 더해져요.</p>
+      </section>
+    </div>
+  </main>
+
+  <div class="checkout" id="checkout" hidden>
+    <div class="checkout-inner">
+      <dl class="picked" id="picked"></dl>
+      <div class="total">
+        <span class="total-label" id="total-label">총 운임</span>
+        <strong id="total">0원</strong>
+      </div>
+      <button type="button" class="go" id="next">좌석 선택하기</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</body>
+</html>

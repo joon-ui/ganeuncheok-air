@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    보안 설정 (P6)
+    - 스크립트·스타일은 자기 파일만. Leaflet은 npm 공식 배포본을 sha512로 검증해 vendor/에 넣었다.
+    - 외부에서 받는 것은 OpenStreetMap 지도 타일 이미지(tile.openstreetmap.org) 하나뿐.
+    - connect-src 'none': 이 화면은 데이터를 주고받지 않는다.
+  -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'none'; media-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#14213D">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>가는척항공 | 기내 모드</title>
+  <link rel="preload" href="fonts/BarlowCondensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/noto-sans-kr.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css?v=20261210a">
+  <script src="vendor/leaflet/leaflet.js?v=20261202b" defer></script>
+  <script src="airports.js?v=20261202b" defer></script>
+  <script src="common.js?v=20261202b" defer></script>
+  <script src="flightdata.js?v=20261202b" defer></script>
+  <script src="cabin.js?v=20261202c" defer></script>
+</head>
+<body class="p2 p6">
+  <a class="skip" href="#controls">기내 서비스 버튼으로 바로 가기</a>
+
+  <header class="top">
+    <a class="logo" href="./" aria-label="가는척항공 처음으로">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M3 18.5 29 7l-6.5 19-6-6.2-5.8 4 .9-6.6z" fill="currentColor"/><path d="m11.6 17.6 10.9-8.4" stroke="#EFF6FF" stroke-width="1.6"/></svg>
+      <span translate="no">가는척항공</span>
+    </a>
+    <nav class="top-nav" aria-label="주요 메뉴">
+      <a class="top-link" href="passport.html">내 여권</a>
+      <a class="top-link" href="./#guide">이용 안내</a>
+    </nav>
+  </header>
+
+  <main class="flights-main cabin-main">
+    <section class="invalid" id="invalid" hidden aria-labelledby="invalid-title">
+      <h1 id="invalid-title">탑승 정보를 찾을 수 없어요</h1>
+      <p id="invalid-reason"></p>
+      <a class="go-link" id="invalid-link" href="./">돌아가기</a>
+    </section>
+
+    <div id="app" hidden>
+      <div class="cabin-head">
+        <h1 id="cabin-title"></h1>
+        <p class="phase" id="phase" aria-live="polite"></p>
+      </div>
+
+      <section class="screen" id="screen" aria-labelledby="screen-title">
+        <h2 id="screen-title" class="sr-only">비행 정보 화면</h2>
+        <div class="map-wrap">
+          <div id="flightmap" class="flightmap" role="region" aria-label="비행 경로 지도, OpenStreetMap"></div>
+          <div class="shade" id="shade" aria-hidden="true"><span>창문 가리개를 내렸어요</span></div>
+        </div>
+        <dl class="flight-stats">
+          <div><dt>남은 시간</dt><dd id="st-left">-</dd></div>
+          <div><dt>비행한 시간</dt><dd id="st-gone">-</dd></div>
+          <div><dt>고도</dt><dd id="st-alt">-</dd></div>
+          <div><dt>속도</dt><dd id="st-spd">-</dd></div>
+          <div><dt id="st-local-label">도착지 현지 시각</dt><dd id="st-local">-</dd></div>
+        </dl>
+        <div class="progress" aria-hidden="true">
+          <span class="pg-code" id="pg-from"></span>
+          <span class="pg-bar"><span class="pg-fill" id="pg-fill"></span></span>
+          <span class="pg-code" id="pg-to"></span>
+        </div>
+        <p class="sr-only" id="progress-text" aria-live="polite"></p>
+      </section>
+
+      <section class="controls" id="controls" aria-labelledby="controls-title">
+        <h2 id="controls-title" class="sr-only">기내 서비스</h2>
+        <button type="button" class="go" id="fly">이륙하기</button>
+
+        <fieldset class="speed">
+          <legend>재생 속도</legend>
+          <label><input type="radio" name="speed" value="1" checked><span>기본 <small>1초 = 1분</small></span></label>
+          <label><input type="radio" name="speed" value="10"><span>10배</span></label>
+          <label><input type="radio" name="speed" value="60"><span>60배</span></label>
+        </fieldset>
+
+        <div class="svc">
+          <button type="button" class="svc-btn" id="announce">기내 방송 다시 듣기</button>
+          <button type="button" class="svc-btn" id="meal-btn" aria-haspopup="dialog">기내식 받기</button>
+          <button type="button" class="svc-btn" id="shade-btn" aria-pressed="false">창문 가리개</button>
+          <button type="button" class="svc-btn" id="sound-btn" aria-pressed="true">기내 방송 소리 <span class="onoff" aria-hidden="true">켜짐</span></button>
+        </div>
+        <p class="meal-card" id="meal-card" hidden></p>
+
+        <a class="go-link land-link" id="arrive" href="arrival.html" hidden>도착 화면으로</a>
+      </section>
+
+      <section class="pa" aria-labelledby="pa-title">
+        <h2 id="pa-title">기내 방송</h2>
+        <ol class="pa-log" id="pa-log" aria-live="polite"></ol>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="meal" class="meal" aria-labelledby="meal-title">
+    <div class="meal-inner">
+      <h2 id="meal-title">기내식을 골라 주세요</h2>
+      <p class="meal-sub" id="meal-sub"></p>
+      <div class="meal-opts" id="meal-opts"></div>
+      <button type="button" class="ghost" id="meal-later">나중에 받을게요</button>
+    </div>
+  </dialog>
+</body>
+</html>

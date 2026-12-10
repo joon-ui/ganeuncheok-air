@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 보안 설정은 P1·P2와 같다: 자기 파일만 불러오고, 어떤 서버와도 통신하지 않는다. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#EFF6FF">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>가는척항공 | 좌석 선택</title>
+  <link rel="preload" href="fonts/BarlowCondensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/noto-sans-kr.css">
+  <link rel="stylesheet" href="style.css?v=20261210a">
+  <script src="airports.js?v=20261202b" defer></script>
+  <script src="common.js?v=20261202b" defer></script>
+  <script src="flightdata.js?v=20261202b" defer></script>
+  <script src="seats.js?v=20261202c" defer></script>
+</head>
+<body class="p2 p3">
+  <a class="skip" href="#map-title">좌석 배치도로 바로 가기</a>
+
+  <header class="top">
+    <a class="logo" href="./" aria-label="가는척항공 처음으로">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M3 18.5 29 7l-6.5 19-6-6.2-5.8 4 .9-6.6z" fill="currentColor"/><path d="m11.6 17.6 10.9-8.4" stroke="#EFF6FF" stroke-width="1.6"/></svg>
+      <span translate="no">가는척항공</span>
+    </a>
+    <nav class="top-nav" aria-label="주요 메뉴">
+      <a class="top-link" href="passport.html">내 여권</a>
+      <a class="top-link" href="./#guide">이용 안내</a>
+    </nav>
+  </header>
+
+  <main class="flights-main">
+    <ol class="steps" aria-label="예약 단계">
+      <li class="done"><span class="n" aria-hidden="true">✓</span><span class="sr-only">완료: </span>항공편</li>
+      <li aria-current="step"><span class="n">2</span>좌석</li>
+      <li><span class="n">3</span>결제</li>
+      <li><span class="n">4</span>탑승권</li>
+    </ol>
+
+    <section class="invalid" id="invalid" hidden aria-labelledby="invalid-title">
+      <h1 id="invalid-title">항공편을 먼저 골라 주세요</h1>
+      <p id="invalid-reason"></p>
+      <a class="go-link" id="invalid-link" href="./">항공편 고르러 가기</a>
+    </section>
+
+    <div id="app" hidden>
+      <section class="summary" aria-labelledby="summary-title">
+        <h1 id="summary-title" class="sum-route"></h1>
+        <p class="sum-meta" id="sum-meta"></p>
+        <a class="change" id="back-link" href="flights.html">항공편 다시 고르기</a>
+      </section>
+
+      <ol class="legs" id="legs" aria-label="여정"></ol>
+
+      <section class="pax" aria-labelledby="pax-title">
+        <h2 id="pax-title" class="sr-only">탑승객</h2>
+        <ul class="pax-tabs" id="pax-tabs"></ul>
+      </section>
+
+      <section class="seatmap" aria-labelledby="map-title">
+        <div class="map-head">
+          <h2 id="map-title" tabindex="-1"></h2>
+          <button type="button" class="auto" id="auto">빈자리 알아서 고르기</button>
+        </div>
+        <p class="map-help" id="map-help">좌석을 누르면 지금 고르는 탑승객의 자리가 돼요. 키보드로는 화살표 키로 움직이고 Enter로 골라요.</p>
+        <p class="cabin-note" id="cabin-note" hidden></p>
+
+        <ul class="legend" aria-label="좌석 표시">
+          <li><span class="sw sw-free" aria-hidden="true"></span><span id="lg-std">일반석 무료</span></li>
+          <li><span class="sw sw-front" aria-hidden="true"></span><span id="lg-front">앞쪽 선호 좌석</span></li>
+          <li><span class="sw sw-mine" aria-hidden="true"></span>지금 고르는 탑승객</li>
+          <li><span class="sw sw-other" aria-hidden="true"></span>다른 일행</li>
+          <li><span class="sw sw-taken" aria-hidden="true"></span>예약됨</li>
+          <li><span class="sw sw-exit" aria-hidden="true"></span><span id="lg-extra">비상구 좌석, 다리 공간 넓음</span></li>
+        </ul>
+
+        <div class="fuselage-wrap">
+          <div class="fuselage" id="fuselage" role="group" aria-labelledby="map-title" aria-describedby="map-help"></div>
+        </div>
+        <p class="seat-peek" id="seat-peek" aria-hidden="true">좌석에 마우스를 올리면 가격이 보여요.</p>
+        <p class="seat-live" id="seat-live" aria-live="polite"></p>
+      </section>
+    </div>
+  </main>
+
+  <div class="checkout" id="checkout" hidden>
+    <div class="checkout-inner">
+      <dl class="picked" id="picked"></dl>
+      <div class="total">
+        <span class="total-label">좌석 추가 요금</span>
+        <strong id="upgrade">0원</strong>
+        <span class="was" id="was"></span>
+      </div>
+      <button type="button" class="go" id="next">결제하기</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</body>
+</html>

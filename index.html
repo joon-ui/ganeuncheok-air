@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    보안 설정
+    - 자기 폴더의 파일만 불러온다. 외부 스크립트·외부 글꼴·분석 도구 없음.
+    - connect-src 'none': 이 화면은 어떤 서버와도 통신하지 않는다.
+      (P7에서 키 없는 무료 API를 붙일 때 그 주소만 하나씩 허용한다.)
+    - form-action 'none': 폼 내용이 어디로도 전송되지 않는다.
+  -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#EFF6FF">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>가는척항공 | 항공권 검색</title>
+  <meta name="description" content="인천과 김포에서 출발하는 가짜 항공권을 검색하고 탑승까지 해 보는 0원 항공사 웹앱.">
+  <link rel="preload" href="fonts/BarlowCondensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/noto-sans-kr.css">
+  <link rel="stylesheet" href="style.css?v=20261210a">
+  <script src="airports.js?v=20261202b" defer></script>
+  <script src="common.js?v=20261202b" defer></script>
+  <script src="app.js?v=20261202b" defer></script>
+</head>
+<body>
+  <a class="skip" href="#search">검색으로 바로 가기</a>
+
+  <header class="top">
+    <a class="logo" href="./" aria-label="가는척항공 처음으로">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M3 18.5 29 7l-6.5 19-6-6.2-5.8 4 .9-6.6z" fill="currentColor"/><path d="m11.6 17.6 10.9-8.4" stroke="#EFF6FF" stroke-width="1.6"/></svg>
+      <span translate="no">가는척항공</span>
+    </a>
+    <nav class="top-nav" aria-label="주요 메뉴">
+      <a class="top-link" href="passport.html">내 여권</a>
+      <a class="top-link" href="#guide">이용 안내</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="intro">
+        <h1>오늘은 어디로<br>떠나는 척할까요?</h1>
+        <p class="lede">인천과 김포에서 출발하는 <strong id="route-total">78</strong>개 노선이 열려 있어요. 결제 금액은 언제나 0원이고, 몸은 침대에 그대로 있어요.</p>
+
+        <form id="search" class="search" novalidate>
+          <fieldset class="origin">
+            <legend>출발</legend>
+            <label class="origin-opt">
+              <input type="radio" name="from" value="ICN" checked>
+              <span class="o-code" translate="no">ICN</span>
+              <span class="o-name">인천</span>
+              <span class="o-note">국제선 <b id="count-ICN">65</b>개 노선</span>
+            </label>
+            <label class="origin-opt">
+              <input type="radio" name="from" value="GMP">
+              <span class="o-code" translate="no">GMP</span>
+              <span class="o-name">김포</span>
+              <span class="o-note">국내선·근거리 국제선 <b id="count-GMP">13</b>개</span>
+            </label>
+          </fieldset>
+
+          <div class="field">
+            <span class="label" id="to-label">도착</span>
+            <button type="button" class="to-trigger" id="to-trigger" aria-haspopup="dialog" aria-labelledby="to-label to-value" aria-describedby="to-error to-hint to-info">
+              <span id="to-value" class="to-value is-empty">도시나 공항을 골라 주세요</span>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m7 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <input type="hidden" id="to" name="to" value="">
+            <p class="info" id="to-info"></p>
+            <p class="hint" id="to-hint" aria-live="polite"></p>
+            <p class="error" id="to-error" hidden></p>
+          </div>
+
+          <fieldset class="trip">
+            <legend class="sr-only">여정 종류</legend>
+            <label><input type="radio" name="trip" value="round" checked><span>왕복</span></label>
+            <label><input type="radio" name="trip" value="oneway"><span>편도</span></label>
+          </fieldset>
+
+          <div class="row dates">
+            <div class="field">
+              <label for="depart">가는 날</label>
+              <input id="depart" name="depart" type="date" autocomplete="off" aria-describedby="depart-error">
+              <p class="error" id="depart-error" hidden></p>
+            </div>
+            <div class="field" id="return-field">
+              <label for="return">오는 날</label>
+              <input id="return" name="return" type="date" autocomplete="off" aria-describedby="return-error">
+              <p class="error" id="return-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="adults">탑승객</label>
+              <select id="adults" name="adults" autocomplete="off">
+                <option value="1" selected>성인 1명</option>
+                <option value="2">성인 2명</option>
+                <option value="3">성인 3명</option>
+                <option value="4">성인 4명</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cabin">좌석 등급</label>
+              <select id="cabin" name="cabin" autocomplete="off">
+                <option value="economy" selected>이코노미</option>
+                <option value="business">비즈니스</option>
+                <option value="first">퍼스트</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="go">항공편 검색</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="deal"><span id="deal-city">파리</span>행 특가, 남은 좌석 <strong id="seats">3</strong>석</p>
+      </div>
+
+      <section class="board" aria-labelledby="board-title">
+        <div class="board-head">
+          <h2 id="board-title"><span id="board-origin">인천</span> 출발 안내</h2>
+          <p class="clock">지금 <time id="clock">--:--</time></p>
+        </div>
+        <table translate="no">
+          <caption class="sr-only">오늘 출발하는 척하는 항공편</caption>
+          <thead>
+            <tr><th scope="col">시각</th><th scope="col">행선지</th><th scope="col">편명</th><th scope="col">상태</th></tr>
+          </thead>
+          <tbody id="board-rows"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <section class="routes" aria-labelledby="routes-title">
+      <h2 id="routes-title"><span id="popular-origin">인천</span>에서 자주 떠나는 척하는 곳</h2>
+      <ul class="chips" id="popular"></ul>
+    </section>
+
+    <section class="guide" id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">이용 안내</h2>
+      <dl>
+        <div><dt>결제는 언제나 0원</dt><dd>카드 번호를 묻지 않아요. 결제 화면의 카드는 그림이에요.</dd></div>
+        <div><dt>입력한 내용은 이 기기에만</dt><dd>검색 조건과 이름은 어디로도 보내지 않아요. 서버도 회원가입도 없어요.</dd></div>
+        <div><dt>진짜 비행기는 뜨지 않아요</dt><dd>탑승권과 여권 도장은 기념품이에요. 공항에서는 쓸 수 없어요.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <!-- 공개 페이지에는 학번·이름 같은 개인정보를 넣지 않는다. 과제 확인용 정보는 제출 문서에만. -->
+    <p><span translate="no">가는척항공</span>은 실제 항공권을 판매하지 않는 웹앱 과제예요.</p>
+  </footer>
+
+  <dialog id="picker" class="picker" aria-labelledby="picker-title">
+    <div class="picker-head">
+      <div>
+        <h2 id="picker-title">도착지 선택</h2>
+        <p class="picker-sub" id="picker-sub"></p>
+      </div>
+      <button type="button" class="close" id="picker-close" aria-label="도착지 선택 닫기">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="picker-search">
+      <label for="q" class="sr-only">도시, 공항, 나라, 공항 코드로 찾기</label>
+      <input id="q" type="search" name="q" placeholder="예: 파리, 일본, CDG…" autocomplete="off" spellcheck="false" aria-controls="results" aria-describedby="result-count">
+    </div>
+    <div class="regions" id="regions" role="group" aria-label="지역으로 거르기"></div>
+    <p class="result-count" id="result-count" aria-live="polite"></p>
+    <div class="results" id="results"></div>
+  </dialog>
+</body>
+</html>

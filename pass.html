@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 보안 설정은 다른 화면과 같다: 자기 파일만 불러오고, 어떤 서버와도 통신하지 않는다. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#EFF6FF">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>가는척항공 | 모바일 탑승권</title>
+  <link rel="preload" href="fonts/BarlowCondensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/noto-sans-kr.css">
+  <link rel="stylesheet" href="style.css?v=20261210a">
+  <script src="airports.js?v=20261202b" defer></script>
+  <script src="common.js?v=20261202b" defer></script>
+  <script src="flightdata.js?v=20261202b" defer></script>
+  <script src="qr.js?v=20261202b" defer></script>
+  <script src="pass.js?v=20261202b" defer></script>
+</head>
+<body class="p2 p5">
+  <a class="skip" href="#passes-title">탑승권으로 바로 가기</a>
+
+  <header class="top">
+    <a class="logo" href="./" aria-label="가는척항공 처음으로">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M3 18.5 29 7l-6.5 19-6-6.2-5.8 4 .9-6.6z" fill="currentColor"/><path d="m11.6 17.6 10.9-8.4" stroke="#EFF6FF" stroke-width="1.6"/></svg>
+      <span translate="no">가는척항공</span>
+    </a>
+    <nav class="top-nav" aria-label="주요 메뉴">
+      <a class="top-link" href="passport.html">내 여권</a>
+      <a class="top-link" href="./#guide">이용 안내</a>
+    </nav>
+  </header>
+
+  <main class="flights-main pass-main">
+    <ol class="steps" aria-label="예약 단계">
+      <li class="done"><span class="n" aria-hidden="true">✓</span><span class="sr-only">완료: </span>항공편</li>
+      <li class="done"><span class="n" aria-hidden="true">✓</span><span class="sr-only">완료: </span>좌석</li>
+      <li class="done"><span class="n" aria-hidden="true">✓</span><span class="sr-only">완료: </span>결제</li>
+      <li aria-current="step"><span class="n">4</span>탑승권</li>
+    </ol>
+
+    <section class="invalid" id="invalid" hidden aria-labelledby="invalid-title">
+      <h1 id="invalid-title">탑승권 정보를 찾을 수 없어요</h1>
+      <p id="invalid-reason"></p>
+      <a class="go-link" id="invalid-link" href="./">돌아가기</a>
+    </section>
+
+    <div id="app" hidden>
+      <div class="pass-intro">
+        <h1 id="passes-title" tabindex="-1">탑승권이 나왔어요</h1>
+        <p class="lede" id="pass-lede"></p>
+      </div>
+
+      <div class="pass-actions">
+        <button type="button" class="go" id="board">탑승하기</button>
+        <button type="button" class="ghost" id="print">탑승권 인쇄하기</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="passes" id="passes"></div>
+
+      <p class="pass-note">QR 코드에는 편명·구간·날짜·좌석·예약번호만 들어 있고 이름은 넣지 않았어요. 탑승권 화면을 캡처해 공유해도 이름이 QR로 퍼지지 않아요.</p>
+    </div>
+  </main>
+</body>
+</html>

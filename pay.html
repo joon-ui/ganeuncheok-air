@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 보안 설정은 다른 화면과 같다: 자기 파일만 불러오고, 어떤 서버와도 통신하지 않는다. 폼 전송도 막혀 있다. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#EFF6FF">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>가는척항공 | 결제</title>
+  <link rel="preload" href="fonts/BarlowCondensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/noto-sans-kr.css">
+  <link rel="stylesheet" href="style.css?v=20261210a">
+  <script src="airports.js?v=20261202b" defer></script>
+  <script src="common.js?v=20261202b" defer></script>
+  <script src="flightdata.js?v=20261202b" defer></script>
+  <script src="pay.js?v=20261202b" defer></script>
+</head>
+<body class="p2 p4">
+  <a class="skip" href="#pay-form">결제 정보로 바로 가기</a>
+
+  <header class="top">
+    <a class="logo" href="./" aria-label="가는척항공 처음으로">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M3 18.5 29 7l-6.5 19-6-6.2-5.8 4 .9-6.6z" fill="currentColor"/><path d="m11.6 17.6 10.9-8.4" stroke="#EFF6FF" stroke-width="1.6"/></svg>
+      <span translate="no">가는척항공</span>
+    </a>
+    <nav class="top-nav" aria-label="주요 메뉴">
+      <a class="top-link" href="passport.html">내 여권</a>
+      <a class="top-link" href="./#guide">이용 안내</a>
+    </nav>
+  </header>
+
+  <main class="flights-main pay-main">
+    <ol class="steps" aria-label="예약 단계">
+      <li class="done"><span class="n" aria-hidden="true">✓</span><span class="sr-only">완료: </span>항공편</li>
+      <li class="done"><span class="n" aria-hidden="true">✓</span><span class="sr-only">완료: </span>좌석</li>
+      <li aria-current="step" id="step-pay"><span class="n">3</span>결제</li>
+      <li id="step-pass"><span class="n">4</span>탑승권</li>
+    </ol>
+
+    <section class="invalid" id="invalid" hidden aria-labelledby="invalid-title">
+      <h1 id="invalid-title">예약 정보를 다시 확인해 주세요</h1>
+      <p id="invalid-reason"></p>
+      <a class="go-link" id="invalid-link" href="./">돌아가기</a>
+    </section>
+
+    <div id="app" hidden>
+      <section class="summary" aria-labelledby="summary-title">
+        <h1 id="summary-title" class="sum-route"></h1>
+        <p class="sum-meta" id="sum-meta"></p>
+        <a class="change" id="back-link" href="seats.html">좌석 다시 고르기</a>
+      </section>
+
+      <form id="pay-form" class="pay-grid" novalidate>
+        <div class="pay-col">
+          <section class="panel" aria-labelledby="pax-title">
+            <h2 id="pax-title">탑승객 정보</h2>
+            <p class="panel-help">여권과 같은 영문 이름을 적어 주세요. 이름은 탑승권에만 쓰고, 이 탭을 닫으면 지워져요.</p>
+            <div id="pax-fields" class="pax-fields"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="card-title">
+            <h2 id="card-title">결제 카드</h2>
+            <fieldset class="wallet-fs" id="wallet">
+              <legend class="sr-only">카드 고르기</legend>
+              <div class="wallet" id="wallet-list"></div>
+            </fieldset>
+            <div class="field inst">
+              <label for="installment">할부</label>
+              <select id="installment" name="installment" autocomplete="off">
+                <option value="0" selected>일시불</option>
+                <option value="3">3개월 무이자</option>
+                <option value="6">6개월 무이자</option>
+                <option value="12">12개월 무이자</option>
+              </select>
+              <p class="hint" id="inst-hint"></p>
+            </div>
+          </section>
+        </div>
+
+        <aside class="panel fare" aria-labelledby="fare-title">
+          <h2 id="fare-title">결제 금액</h2>
+          <dl class="fare-rows" id="fare-rows"></dl>
+          <div class="fare-total">
+            <span>총 결제 금액</span>
+            <strong id="fare-total">0원</strong>
+          </div>
+
+          <label class="agree">
+            <input type="checkbox" id="agree" name="agree" aria-describedby="agree-error">
+            <span><b>가는척항공 운송약관</b>에 동의해요. 이 비행기는 실제로 뜨지 않아요.</span>
+          </label>
+          <p class="error" id="agree-error" hidden></p>
+
+          <button type="button" class="hold" id="hold" aria-describedby="hold-help">
+            <span class="hold-fill" aria-hidden="true"></span>
+            <span class="hold-label" id="hold-label">길게 눌러 결제하기</span>
+          </button>
+          <p class="hold-help" id="hold-help">버튼을 끝까지 누르고 있으면 결제돼요. 실제 카드 정보는 받지 않아요.</p>
+          <button type="button" class="link-btn" id="tap-pay">누르고 있기 어렵다면 한 번 눌러 결제하기</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </aside>
+      </form>
+
+      <section class="process" id="process" hidden aria-labelledby="process-title">
+        <h2 id="process-title">결제 진행 중</h2>
+        <ol class="process-steps" id="process-steps" aria-live="polite"></ol>
+      </section>
+
+      <section class="receipt" id="receipt" hidden aria-labelledby="receipt-title" tabindex="-1">
+        <div class="receipt-paper">
+          <h2 id="receipt-title">결제가 승인됐어요</h2>
+          <dl class="receipt-rows" id="receipt-rows"></dl>
+          <div class="reveal" id="reveal">
+            <p class="reveal-label">실제로 청구되는 금액</p>
+            <p class="reveal-zero"><span>0</span>원</p>
+            <p class="reveal-saved">이번 여행으로 아낀 돈 <strong id="saved">0원</strong></p>
+          </div>
+        </div>
+        <button type="button" class="go" id="to-pass">탑승권 받기</button>
+        <p class="status" id="pass-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
